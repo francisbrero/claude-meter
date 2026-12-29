@@ -1,6 +1,6 @@
-# Contributing to ClaudeMeter
+# Contributing to AI Meter
 
-Thank you for your interest in contributing to ClaudeMeter! This document provides guidelines and instructions for contributing.
+See the [build and test guide](SETUP.md) to run AI Meter locally.
 
 ## Code of Conduct
 
@@ -15,8 +15,10 @@ Please be respectful and constructive in all interactions. We're building someth
    - Clear, descriptive title
    - Steps to reproduce the bug
    - Expected vs actual behavior
-   - macOS version and ClaudeMeter version
+   - macOS version, AI Meter release or commit, and affected provider
    - Any relevant screenshots or error messages
+
+Remove account details from screenshots and logs. Never post tokens or authentication files.
 
 ### Suggesting Features
 
@@ -53,11 +55,9 @@ We use a fork-and-pull-request workflow. **Direct pushes to the main repository 
 
 2. **Make your changes** following our coding standards (see below)
 
-3. **Build and test** your changes:
+3. **Build and test** your changes. Follow the [project setup](SETUP.md#change-the-xcode-project) if you added files or changed target settings.
    ```bash
-   cd ClaudeMeter
-   xcodegen generate
-   xcodebuild -project ClaudeMeter.xcodeproj -scheme ClaudeMeter -configuration Debug build
+   xcodebuild -project ClaudeMeter/AIMeter.xcodeproj -scheme AIMeter -destination 'platform=macOS' test
    ```
 
 4. **Commit your changes** with clear, descriptive messages:
@@ -103,13 +103,17 @@ We use a fork-and-pull-request workflow. **Direct pushes to the main repository 
 
 ### Project Structure
 
-```
+```text
 ClaudeMeter/
-├── ClaudeMeterApp.swift      # App entry point & AppDelegate
-├── Views/                    # SwiftUI views
-├── Models/                   # Data models
-├── Services/                 # Business logic (API, Keychain, etc.)
-└── Assets.xcassets/          # App icons and assets
+├── ClaudeMeter/
+│   ├── AIMeterApp.swift       # Menu bar item and app lifecycle
+│   ├── Views/                 # SwiftUI panel and settings
+│   ├── Models/                # Usage limits and display modes
+│   ├── Services/              # Provider requests, cache and alerts
+│   ├── Assets.xcassets/       # App icon
+│   └── Resources/             # Provider icons
+├── Tests/                     # Offline unit tests
+└── project.yml                # XcodeGen project definition
 ```
 
 ### Dependencies
@@ -118,40 +122,9 @@ ClaudeMeter/
 - Use native frameworks (SwiftUI, AppKit, Security) when possible
 - Discuss new dependencies in an issue before adding them
 
-## Development Setup
+## Manual checks
 
-### Requirements
-
-- macOS 13.0 (Ventura) or later
-- Xcode 15.0 or later
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) for project generation
-
-### Building
-
-```bash
-# Install XcodeGen if needed
-brew install xcodegen
-
-# Generate Xcode project and build
-cd ClaudeMeter
-xcodegen generate
-open ClaudeMeter.xcodeproj
-```
-
-### Testing the App
-
-1. Build and run from Xcode (⌘R)
-2. Ensure you're logged into Claude Code with proper scopes:
-   ```bash
-   claude /logout
-   claude
-   ```
-
-## Questions?
-
-- Open a [Discussion](https://github.com/francisbrero/claude-meter/discussions) for general questions
-- Check existing issues for common problems
-- Tag maintainers in issues if you need help
+Use the [sign-in instructions](README.md#get-started) for Claude Code or Codex. Check the menu bar and panel in both light and dark mode. For changes to Auto, verify that each provider highlights its own highest percentage. If you need help, search [GitHub Issues](https://github.com/francisbrero/claude-meter/issues) or open a new issue.
 
 ## License
 

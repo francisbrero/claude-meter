@@ -1,240 +1,256 @@
-//
-//  MenuBarView.swift
-//  AIMeter
-//
-
 import SwiftUI
 
 struct MenuBarView: View {
-    @EnvironmentObject var usageManager: UsageManager
-    @StateObject private var launchAtLogin = LaunchAtLogin()
-    @AppStorage("menuBarDisplayMode") private var displayMode = "weekly"
+    @ObservedObject var manager: UsageManager
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header
-            HStack {
-                Text("AI Meter")
-                    .font(.headline)
-                Spacer()
-                Button(action: { usageManager.refresh() }) {
-                    Image(systemName: "arrow.clockwise")
-                        .rotationEffect(.degrees(usageManager.isLoading ? 360 : 0))
-                        .animation(
-                            usageManager.isLoading
-                                ? .linear(duration: 1).repeatForever(autoreverses: false)
-                                : .default,
-                            value: usageManager.isLoading
-                        )
-                }
-                .buttonStyle(.plain)
-                .disabled(usageManager.isLoading)
-                .opacity(usageManager.isLoading ? 0.7 : 1.0)
-            }
-            .padding(.bottom, 4)
-
-            Divider()
-
-            if usageManager.isLoading && usageManager.providerStates.values.allSatisfy({ $0.usage == nil }) {
-                HStack {
-                    ProgressView()
-                        .scaleEffect(0.8)
-                    Text("Loading...")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-            } else {
-                // Provider Sections
-                ForEach(usageManager.availableProviders, id: \.id) { provider in
-                    if let state = usageManager.providerStates[provider.id] {
-                        ProviderSection(provider: provider, state: state)
-                    }
-                }
-
-                // Show error if no providers available
-                if usageManager.availableProviders.isEmpty {
-                    ErrorView(message: "No providers configured.\nRun 'claude' or 'codex' in Terminal to log in.")
-                }
-
-                // Last updated
-                if let lastUpdated = usageManager.lastUpdated {
-                    HStack {
-                        Circle()
-                            .fill(usageManager.statusColor)
-                            .frame(width: 8, height: 8)
-                        Text("Updated \(lastUpdated, style: .relative) ago")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 4)
-                }
-            }
-
-            Divider()
-
-            // Settings
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Menu Bar Display")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                Picker("", selection: $displayMode) {
-                    Text("Weekly").tag("weekly")
-                    Text("5 Hour").tag("session")
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-
-            Toggle("Launch at Login", isOn: $launchAtLogin.isEnabled)
-                .toggleStyle(.checkbox)
-                .font(.caption)
-
-            Divider()
-
-            // Footer buttons
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
-            }
-            .keyboardShortcut("q")
-        }
-        .padding()
-        .frame(width: 300)
-    }
-}
-
-// MARK: - Provider Section
-
-struct ProviderSection: View {
-    let provider: any UsageProvider
-    let state: ProviderState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Provider Header
-            HStack(spacing: 6) {
-                if let iconName = provider.iconName {
-                    Image(iconName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 16, height: 16)
+        TimelineView(.periodic(from: .now, by: 60)) { clock in
+            VStack(spacing: 12) {
+                header(now: clock.date)
+                if manager.states.isEmpty {
+                    emptyState
                 } else {
-                    Text(provider.icon)
-                        .font(.system(size: 14))
+                    providerList(now: clock.date)
                 }
-                Text(provider.name.uppercased())
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundColor(.secondary)
-                Spacer()
-                if state.isLoading {
-                    ProgressView()
-                        .scaleEffect(0.5)
+                HStack {
+                    Label("Menu bar", systemImage: "menubar.rectangle")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Picker("Menu bar display", selection: $manager.displayMode) {
+                        Text("5 hours").tag(DisplayMode.session)
+                        Text("Weekly").tag(DisplayMode.weekly)
+                        Text("Auto").tag(DisplayMode.auto)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .help("Auto shows the highest percentage used for each provider")
+                    .fixedSize()
                 }
+                .padding(.horizontal, 4)
             }
-
-            if let usage = state.usage, !usage.limits.isEmpty {
-                ForEach(usage.limits, id: \.name) { limit in
-                    UsageRow(
-                        limit: limit,
-                        accentColor: provider.accentColor
-                    )
-                }
-            } else if let error = state.error {
-                Text(error)
-                    .font(.caption2)
-                    .foregroundColor(.red)
-                    .padding(.vertical, 2)
-            } else {
-                Text("Loading...")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+            .padding(14)
+            .frame(width: 352)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(Color(white: scheme == .light ? 0.94 : 0.09).opacity(0.88))
         }
-        .padding(.vertical, 4)
     }
-}
 
-// MARK: - Usage Row
+    private func status(at now: Date) -> String {
+        if manager.isRefreshing { return "Updating…" }
+        let states = manager.states.values
+        guard states.allSatisfy({ $0.error == nil }),
+              let last = states.compactMap({ $0.usage?.date }).max() else { return "" }
+        return last.age(at: now)
+    }
 
-struct UsageRow: View {
-    let limit: UsageLimit
-    var accentColor: Color = .blue
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(limit.name)
-                    .font(.system(size: 12))
-                Spacer()
-                Text(limit.displayValue)
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                    .foregroundColor(limit.statusColor)
-            }
-
-            if !limit.isUnlimited {
-                // Progress bar (hidden for unlimited)
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.secondary.opacity(0.15))
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(limit.statusColor)
-                            .frame(width: geometry.size.width * min(CGFloat(limit.utilization) / 100, 1.0))
+    private func header(now: Date) -> some View {
+        HStack(spacing: 8) {
+            Text("AI Meter")
+                .font(.system(size: 18, weight: .semibold))
+            Text(status(at: now))
+                .foregroundStyle(.secondary)
+                .font(.callout)
+            Spacer()
+            Button {
+                Task { await manager.refresh() }
+            } label: {
+                ZStack {
+                    if manager.isRefreshing {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
                     }
                 }
-                .frame(height: 6)
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
             }
-
-            // Reset time
-            if let resetTime = limit.resetTime {
-                Text("Resets \(formatTimeRemaining(resetTime))")
-                    .font(.system(size: 10))
-                    .foregroundColor(.secondary)
-            }
+            .accessibilityLabel("Refresh usage")
+            .help("Refresh usage (⌘R)")
+            .keyboardShortcut("r")
+            .buttonStyle(.plain)
+            .disabled(manager.isRefreshing)
+            SettingsMenu()
         }
+        .padding(.horizontal, 4)
     }
 
-    private func formatTimeRemaining(_ date: Date) -> String {
-        let remaining = date.timeIntervalSinceNow
-        if remaining <= 0 { return "now" }
-
-        let hours = Int(remaining) / 3600
-        let minutes = (Int(remaining) % 3600) / 60
-
-        if hours > 24 {
-            let days = hours / 24
-            return "in \(days)d \(hours % 24)h"
-        } else if hours > 0 {
-            return "in \(hours)h \(minutes)m"
-        } else {
-            return "in \(minutes)m"
+    private func providerList(now: Date) -> some View {
+        let cards = VStack(spacing: 10) {
+            ForEach(Provider.allCases, id: \.self) { provider in
+                if let state = manager.states[provider] {
+                    ProviderCard(provider: provider, state: state, mode: manager.displayMode, now: now)
+                }
+            }
         }
+        return ViewThatFits(in: .vertical) {
+            cards.fixedSize(horizontal: false, vertical: true)
+            ScrollView { cards }.frame(height: 510)
+        }
+        .frame(maxHeight: 510)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            if manager.isRefreshing {
+                Text("Checking connected accounts…")
+                    .foregroundStyle(.secondary)
+            } else {
+                Image(systemName: "terminal")
+                    .font(.title)
+                Text("Connect an account").font(.headline)
+                Text("Run `claude` or `codex` in Terminal to sign in, then refresh usage.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .cardBackground()
     }
 }
 
-// MARK: - Error View
-
-struct ErrorView: View {
-    let message: String
+private struct ProviderCard: View {
+    let provider: Provider
+    let state: ProviderState
+    let mode: DisplayMode
+    let now: Date
 
     var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.title)
-                .foregroundColor(.yellow)
-            Text(message)
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 14) {
+            let featured = state.usage?.featured(for: mode)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 7) {
+                        Image(nsImage: provider.icon)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 21, height: 21)
+                            .foregroundStyle(provider == .claude ? Color(red: 0.86, green: 0.43, blue: 0.29) : .blue)
+                            .accessibilityHidden(true)
+                        Text(provider.name).font(.system(size: 16, weight: .semibold))
+                    }
+                    if let featured {
+                        details(featured)
+                    } else if state.error == nil {
+                        Text("Loading usage…").foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let featured { gauge(featured) }
+            }
+            .accessibilityElement(children: .combine)
+
+            ForEach(state.usage?.limits ?? []) { limit in
+                if limit.id != featured?.id {
+                    VStack(spacing: 6) {
+                        HStack {
+                            details(limit)
+                            Spacer(minLength: 0)
+                            Text(limit.displayValue)
+                                .fontWeight(.semibold)
+                                .monospacedDigit()
+                                .foregroundStyle(limit.hasCap ? .primary : Color(nsColor: limit.color))
+                        }
+                        if limit.hasCap {
+                            GeometryReader { bounds in
+                                Capsule().fill(Color(nsColor: limit.color))
+                                    .frame(width: bounds.size.width * limit.fraction)
+                            }
+                            .frame(height: 5)
+                            .background(.primary.opacity(0.08), in: Capsule())
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+
+            if let error = state.error {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(error)
+                        if let date = state.usage?.date { Text(date.age(at: now)) }
+                    }
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .frame(maxWidth: .infinity)
-        .padding()
+        .padding(16)
+        .cardBackground()
+    }
+
+    private func details(_ limit: UsageLimit) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(limit.title).fontWeight(.medium)
+                if let date = limit.resetTime {
+                    Text("·  \(date.resetLabel(at: now))")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .help(date.formatted())
+                }
+            }
+            if let spending = limit.spending {
+                Text(spending).font(.callout).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func gauge(_ limit: UsageLimit) -> some View {
+        let color = Color(nsColor: limit.color)
+        if limit.hasCap {
+            ZStack {
+                Circle().stroke(.primary.opacity(0.08), lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: limit.fraction)
+                    .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text(limit.displayValue)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+            }
+            .frame(width: 54, height: 54)
+            .padding(3)
+        } else {
+            Text(limit.displayValue)
+                .font(.title2.bold())
+                .foregroundStyle(color)
+        }
     }
 }
 
-#Preview {
-    MenuBarView()
-        .environmentObject(UsageManager())
+private extension View {
+    func cardBackground() -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return background(.background, in: shape)
+            .overlay(shape.strokeBorder(.primary.opacity(0.06)))
+    }
 }
+
+extension Provider {
+    @MainActor
+    var icon: NSImage {
+        let symbol = self == .claude ? "sun.max" : "terminal"
+        let image = NSImage(named: "\(rawValue)-icon")
+            ?? NSImage(systemSymbolName: symbol, accessibilityDescription: name)
+        image?.isTemplate = true
+        return image ?? NSImage()
+    }
+}
+
+#if DEBUG
+#Preview {
+    MenuBarView(manager: UsageManager(states: [
+        .claude: ProviderState(usage: UsageData(limits: [
+            UsageLimit(name: .session, utilization: 26, resetTime: .now.addingTimeInterval(13620)),
+            UsageLimit(name: .weekly, utilization: 42, resetTime: .now.addingTimeInterval(349200))
+        ]))
+    ], client: UsageClient(accessToken: { _ in nil })))
+}
+#endif

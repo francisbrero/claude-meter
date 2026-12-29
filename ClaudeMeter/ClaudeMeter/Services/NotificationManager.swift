@@ -1,24 +1,65 @@
-//
-//  NotificationManager.swift
-//  AIMeter
-//
-
-import Foundation
 import UserNotifications
 
-class NotificationManager {
-    func sendNotification(title: String, body: String) {
+struct NotificationManager {
+    private var peaks: [String: (percent: Double, end: Date?)] = [:]
+    private let deliver: (UNNotificationRequest) -> Void
+
+    init(deliver: @escaping (UNNotificationRequest) -> Void = { UNUserNotificationCenter.current().add($0) }) {
+        self.deliver = deliver
+    }
+
+    // A cached reading is a baseline only. It never generates a notification.
+    mutating func seed(_ usage: UsageData?, for provider: Provider) {
+        let prefix = provider.rawValue + "."
+        peaks = peaks.filter { !$0.key.hasPrefix(prefix) }
+        for limit in usage?.limits ?? [] where limit.hasCap {
+            peaks[prefix + limit.name.rawValue] = (limit.utilization, limit.resetTime)
+        }
+    }
+
+    mutating func check(_ usage: UsageData, for provider: Provider, notifyOnReset: Bool) {
+        for limit in usage.limits {
+            if let request = alert(for: limit, provider: provider, at: usage.date, notifyOnReset: notifyOnReset) {
+                deliver(request)
+            }
+        }
+    }
+
+    mutating func alert(for limit: UsageLimit, provider: Provider, at now: Date,
+                        notifyOnReset: Bool = true) -> UNNotificationRequest? {
+        let id = provider.rawValue + "." + limit.name.rawValue
+        guard limit.hasCap else {
+            peaks[id] = nil
+            return nil
+        }
+
+        // Providers can briefly return the expired window while they roll it over.
+        if let end = limit.resetTime, end <= now { return nil }
+        let previous = peaks[id] ?? (percent: 0, end: nil)
+        let newWindow: Bool
+        if let end = previous.end {
+            // A revised countdown alone doesn't mean the allowance refreshed.
+            newWindow = now >= end && (limit.resetTime != nil || limit.utilization < previous.percent)
+        } else {
+            newWindow = previous.percent >= 80 && limit.utilization < 80
+        }
+        let peak = newWindow ? 0 : previous.percent
+        let end = limit.resetTime ?? (newWindow ? nil : previous.end)
+        peaks[id] = (max(peak, limit.utilization), end)
+
+        let reset = newWindow && previous.percent >= 100 && limit.utilization < 100 && notifyOnReset
+        guard reset || [80.0, 90.0].contains(where: { peak < $0 && limit.utilization >= $0 }) else { return nil }
+
+        let name = limit.name == .session ? "5-hour" : limit.title
         let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
+        content.title = "\(provider.name) · \(name) limit" + (reset ? " reset" : "")
+        content.body = "\(limit.displayValue) used"
+        if reset {
+            content.body += " in the new window."
+        } else if let end = limit.resetTime {
+            content.body += " · " + end.resetLabel(at: now)
+        }
         content.sound = .default
-        
-        let request = UNNotificationRequest(
-            identifier: UUID().uuidString,
-            content: content,
-            trigger: nil
-        )
-        
-        UNUserNotificationCenter.current().add(request)
+        return UNNotificationRequest(identifier: id, content: content, trigger: nil)
     }
 }

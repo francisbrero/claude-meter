@@ -21,12 +21,12 @@ What you expected to happen.
 What actually happened.
 
 ## Environment
-- macOS version:
-- ClaudeMeter version:
-- Claude Code version:
+- macOS version and Mac chip (Apple silicon or Intel)
+- AI Meter release tag or source commit
+- Affected provider and CLI version (Claude Code, Codex or both)
 
 ## Screenshots
-If applicable, add screenshots.
+If helpful, add a screenshot with account details hidden. Never share access tokens, Keychain contents or authentication files.
 
 ## Additional Context
 Any other relevant information.
