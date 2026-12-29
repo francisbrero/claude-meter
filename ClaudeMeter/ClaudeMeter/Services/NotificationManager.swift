@@ -1,6 +1,7 @@
 import UserNotifications
 
 struct NotificationManager {
+    static let defaultWarnings: Set<Int> = [80, 90]
     private var peaks: [String: (percent: Double, end: Date?)] = [:]
     private let deliver: (UNNotificationRequest) -> Void
 
@@ -17,16 +18,18 @@ struct NotificationManager {
         }
     }
 
-    mutating func check(_ usage: UsageData, for provider: Provider, notifyOnReset: Bool) {
+    mutating func check(_ usage: UsageData, for provider: Provider, notifyOnReset: Bool,
+                        thresholds: Set<Int> = defaultWarnings) {
         for limit in usage.limits {
-            if let request = alert(for: limit, provider: provider, at: usage.date, notifyOnReset: notifyOnReset) {
+            if let request = alert(for: limit, provider: provider, at: usage.date,
+                                   notifyOnReset: notifyOnReset, thresholds: thresholds) {
                 deliver(request)
             }
         }
     }
 
     mutating func alert(for limit: UsageLimit, provider: Provider, at now: Date,
-                        notifyOnReset: Bool = true) -> UNNotificationRequest? {
+                        notifyOnReset: Bool = true, thresholds: Set<Int> = defaultWarnings) -> UNNotificationRequest? {
         let id = provider.rawValue + "." + limit.name.rawValue
         guard limit.hasCap else {
             peaks[id] = nil
@@ -41,14 +44,18 @@ struct NotificationManager {
             // A revised countdown alone doesn't mean the allowance refreshed.
             newWindow = now >= end && (limit.resetTime != nil || limit.utilization < previous.percent)
         } else {
-            newWindow = previous.percent >= 80 && limit.utilization < 80
+            // Without a reset date, wait for a drop below the earliest warning.
+            // Full-limit recovery stays independent of the warning preferences.
+            let boundary = previous.percent >= 100 ? 80 : Double(min(thresholds.min() ?? 80, 80))
+            newWindow = previous.percent >= boundary && limit.utilization < boundary
         }
         let peak = newWindow ? 0 : previous.percent
         let end = limit.resetTime ?? (newWindow ? nil : previous.end)
         peaks[id] = (max(peak, limit.utilization), end)
 
         let reset = newWindow && previous.percent >= 100 && limit.utilization < 100 && notifyOnReset
-        guard reset || [80.0, 90.0].contains(where: { peak < $0 && limit.utilization >= $0 }) else { return nil }
+        let crossed = thresholds.contains { peak < Double($0) && limit.utilization >= Double($0) }
+        guard reset || crossed else { return nil }
 
         let name = limit.name == .session ? "5-hour" : limit.title
         let content = UNMutableNotificationContent()

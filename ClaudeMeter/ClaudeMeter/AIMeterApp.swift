@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     private let popover = NSPopover()
     private lazy var item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var observation: AnyCancellable?
+    private var polling: AnyCancellable?
     private var displayed: [Provider: UsageLimit] = [:]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -24,9 +25,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         item.button?.action = #selector(togglePopover)
         popover.delegate = self
         popover.behavior = .transient
-        observation = manager.$states.combineLatest(manager.$displayMode, manager.$isRefreshing)
-            .sink { [weak self] states, mode, refreshing in
-                self?.updateStatus(states, mode: mode, refreshing: refreshing)
+        observation = manager.$states.combineLatest(manager.$displayMode, manager.$isRefreshing, manager.$iconOnly)
+            .sink { [weak self] states, mode, refreshing, iconOnly in
+                self?.updateStatus(states, mode: mode, refreshing: refreshing, iconOnly: iconOnly)
             }
 
         let center = UNUserNotificationCenter.current()
@@ -35,11 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil
         )
-        let configured = UserDefaults.standard.double(forKey: "refreshInterval")
-        let interval = configured > 0 ? configured : 120
-        Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.manager.refresh() }
-        }.tolerance = min(5, interval * 0.1)
+        polling = manager.$refreshInterval.removeDuplicates()
+            .map { Timer.publish(every: $0, tolerance: 5, on: .main, in: .default).autoconnect() }
+            .switchToLatest()
+            .sink { [weak self] _ in self?.refresh(after: 0) }
 
         let uptime = ProcessInfo.processInfo.systemUptime
         refresh(after: uptime < 60 ? max(30 - uptime, 5) : 0)
@@ -64,10 +64,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         }
     }
 
-    private func updateStatus(_ states: [Provider: ProviderState], mode: DisplayMode, refreshing: Bool) {
+    private func updateStatus(_ states: [Provider: ProviderState], mode: DisplayMode, refreshing: Bool, iconOnly: Bool) {
         guard let button = item.button else { return }
         let readings = states.compactMapValues { $0.usage?.featured(for: mode) }
-        guard readings.isEmpty || readings != displayed else { return }
+        guard readings.isEmpty || readings != displayed || iconOnly != (button.image != nil) else { return }
         displayed = readings
 
         let title = NSMutableAttributedString()
@@ -77,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         for provider in Provider.allCases {
             guard let limit = readings[provider] else { continue }
             descriptions.append("\(provider.name) \(limit.title) \(limit.displayValue)")
+            if iconOnly { continue }
             if title.length > 0 { title.append(NSAttributedString(string: "  ")) }
 
             let attachment = NSTextAttachment()
@@ -91,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         button.setAccessibilityLabel(label)
         button.toolTip = label
         button.attributedTitle = title
-        let symbol = refreshing || states.isEmpty ? "gauge.medium" : "exclamationmark.triangle"
+        let symbol = refreshing || states.isEmpty || !readings.isEmpty ? "gauge.medium" : "exclamationmark.triangle"
         button.image = title.length == 0 ? NSImage(systemSymbolName: symbol, accessibilityDescription: label) : nil
     }
 

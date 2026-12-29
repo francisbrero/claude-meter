@@ -2,13 +2,34 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsMenu: View {
+    @ObservedObject var manager: UsageManager
     @AppStorage("notifyOnReset") private var notifyOnReset = true
     @State private var launchAtLogin = false
     @State private var loginError = false
 
     var body: some View {
         Menu {
+            Toggle("Icon Only in Menu Bar", isOn: $manager.iconOnly)
+            Picker("Refresh Interval", selection: $manager.refreshInterval) {
+                ForEach(UsageManager.intervals, id: \.self) { interval in
+                    Text("\(Int(interval / 60)) minutes").tag(interval)
+                }
+            }
+            .pickerStyle(.menu)
+            Divider()
+            Menu("Usage Warnings") {
+                ForEach(UsageManager.warningLevels, id: \.self) { level in
+                    Toggle("\(level)%", isOn: Binding(
+                        get: { manager.thresholds.contains(level) },
+                        set: { enabled in
+                            if enabled { manager.thresholds.insert(level) }
+                            else { manager.thresholds.remove(level) }
+                        }
+                    ))
+                }
+            }
             Toggle("Notify When a Full Limit Resets", isOn: $notifyOnReset)
+            Divider()
             Toggle("Launch at Login", isOn: Binding(get: { launchAtLogin }, set: { setLogin($0) }))
             Divider()
             Button("Quit AI Meter") { NSApp.terminate(nil) }

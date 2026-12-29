@@ -14,7 +14,7 @@ struct MenuBarView: View {
                     providerList(now: clock.date)
                 }
                 HStack {
-                    Label("Menu bar", systemImage: "menubar.rectangle")
+                    Label(manager.iconOnly ? "On hover" : "Menu bar", systemImage: "menubar.rectangle")
                         .foregroundStyle(.secondary)
                     Spacer()
                     Picker("Menu bar display", selection: $manager.displayMode) {
@@ -70,7 +70,7 @@ struct MenuBarView: View {
             .keyboardShortcut("r")
             .buttonStyle(.plain)
             .disabled(manager.isRefreshing)
-            SettingsMenu()
+            SettingsMenu(manager: manager)
         }
         .padding(.horizontal, 4)
     }
