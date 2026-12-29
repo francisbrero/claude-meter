@@ -3,7 +3,7 @@
 # AI Meter for macOS
 
 Track **Claude Code** and **OpenAI Codex** usage limits in your Mac’s menu bar.<br>
-See when your five-hour and weekly limits reset. Get alerts at **80%** and **90%**.
+See when your five-hour and weekly limits reset. Choose when to get usage alerts.
 
 **[Download](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip)** · [Setup](#get-started) · [Screenshots](#read-your-usage)
 
@@ -30,7 +30,7 @@ If you’re already signed in to Claude Code or Codex, skip to step 2.
 
 On **first launch**, macOS may warn that it can’t verify the developer. AI Meter uses an ad hoc signature and hasn’t been notarized by Apple. Review [Apple’s guidance](https://support.apple.com/en-us/102445) and use **System Settings → Privacy & Security → Open Anyway** only if you trust the download. You can also [build from source with Xcode](SETUP.md).
 
-To update, quit AI Meter from the menu bar, replace the copy in **Applications**, and reopen it. Your display choice is preserved.
+To update, quit AI Meter from the menu bar, replace the copy in **Applications**, and reopen it. Your preferences are preserved.
 
 ## Read your usage
 
@@ -58,17 +58,21 @@ In this example, Auto shows **Sonnet at 82%**. The account has also spent **$36 
 
 </details>
 
-### Notifications
+### Settings and notifications
 
-**Alerts work independently** for each limit. You still get a five-hour warning when weekly usage is already at 95%. Crossing both thresholds in one refresh triggers a single alert for that limit.
+Click the **gear** in the upper-right corner of the panel. Changes take effect immediately.
 
-If you reach **100%**, AI Meter alerts you when a refresh confirms that you can use that allowance again.
+- **Icon Only in Menu Bar** shows a single gauge. Hover to see the readings for your selected display mode.
+- **Refresh Interval** lets you check usage every **2**, **5**, or **10 minutes**.
+- **Usage Warnings** defaults to **80%** and **90%**. Choose any combination of 50%, 70%, 80%, 90%, 95%, and 100%. Clear all checks to silence usage warnings.
+- **Notify When a Full Limit Resets** alerts you when a refresh confirms that an exhausted allowance is available again. This works even when usage warnings are off.
+- **Launch at Login** opens AI Meter automatically when you sign in to your Mac.
 
-Click the **gear** in the upper-right corner of the panel. Uncheck **Notify When a Full Limit Resets** to keep only threshold warnings. You can also enable **Launch at Login** here.
+**Alerts work independently** for each limit. You still get a five-hour warning when weekly usage is already at 95%. Crossing several thresholds in one refresh triggers a single alert for that limit.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
-  <img src="docs/screenshots/settings.png" alt="Settings menu with Notify When a Full Limit Resets checked, Launch at Login unchecked, and Quit AI Meter." width="276">
+  <img src="docs/screenshots/settings.png" alt="AI Meter settings with icon-only mode, refresh interval, usage warnings, reset notifications, launch at login and quit." width="276">
 </picture>
 
 ## Privacy
@@ -84,7 +88,7 @@ The [usage cache](ClaudeMeter/ClaudeMeter/Services/UsageManager.swift) in `~/Lib
 | No Dock icon | AI Meter runs in the menu bar. Look for the provider percentages or the [gauge icon](docs/screenshots/connect.png). |
 | Missing provider or expired sign-in | [Sign in again](#get-started), then click **↻**. |
 | Stale reading | Check the update time. AI Meter keeps the last reading and retries after network errors and rate limits. |
-| No alerts | Allow notifications in **System Settings → Notifications → AI Meter**. |
+| No alerts | Check [your warning choices](#settings-and-notifications) and allow notifications in **System Settings → Notifications → AI Meter**. |
 | No Auto option | [Update to the latest release](https://github.com/francisbrero/claude-meter/releases/latest). Auto requires v2.3.0 or later. |
 
 AI Meter is an independent, open-source Swift app. It relies on undocumented provider endpoints that can change. If something breaks, [report an issue](https://github.com/francisbrero/claude-meter/issues) with your macOS version, AI Meter release and affected provider. Never share credentials.

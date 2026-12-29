@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5"
-    MARKETING_VERSION: "2.3.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "2.4.0"
+    CURRENT_PROJECT_VERSION: "3"
 
 targets:
   AIMeter:
@@ -37,6 +37,8 @@ targets:
         INFOPLIST_FILE: ClaudeMeter/Info.plist
         CODE_SIGN_ENTITLEMENTS: ClaudeMeter/AIMeter.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # macOS 13+ reads all icon sizes from the asset catalog.
+        ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR: none
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES

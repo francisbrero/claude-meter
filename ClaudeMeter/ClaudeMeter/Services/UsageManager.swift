@@ -8,10 +8,22 @@ struct ProviderState {
 
 @MainActor
 final class UsageManager: ObservableObject {
+    static let intervals: [TimeInterval] = [120, 300, 600]
+    static let warningLevels = [50, 70, 80, 90, 95, 100]
+
     @Published private(set) var states: [Provider: ProviderState]
     @Published private(set) var isRefreshing = false
     @Published var displayMode: DisplayMode {
         didSet { defaults.set(displayMode.rawValue, forKey: "menuBarDisplayMode") }
+    }
+    @Published var iconOnly: Bool {
+        didSet { defaults.set(iconOnly, forKey: "iconOnly") }
+    }
+    @Published var refreshInterval: TimeInterval {
+        didSet { defaults.set(refreshInterval, forKey: "refreshInterval") }
+    }
+    @Published var thresholds: Set<Int> {
+        didSet { defaults.set(thresholds.sorted(), forKey: "usageWarnings") }
     }
 
     private let defaults: UserDefaults
@@ -28,6 +40,11 @@ final class UsageManager: ObservableObject {
         self.cache = cache
         self.alerts = alerts
         displayMode = defaults.string(forKey: "menuBarDisplayMode").flatMap(DisplayMode.init) ?? .weekly
+        iconOnly = defaults.bool(forKey: "iconOnly")
+        let interval = defaults.double(forKey: "refreshInterval")
+        refreshInterval = Self.intervals.contains(interval) ? interval : Self.intervals[0]
+        let saved = defaults.array(forKey: "usageWarnings") as? [Int]
+        thresholds = saved.map { Set($0).intersection(Self.warningLevels) } ?? NotificationManager.defaultWarnings
     }
 
     func refresh() async {
@@ -62,7 +79,7 @@ final class UsageManager: ObservableObject {
                 states[provider] = state
                 if let usage = state?.usage, state?.error == nil {
                     let notifyOnReset = defaults.object(forKey: "notifyOnReset") as? Bool ?? true
-                    alerts.check(usage, for: provider, notifyOnReset: notifyOnReset)
+                    alerts.check(usage, for: provider, notifyOnReset: notifyOnReset, thresholds: thresholds)
                 }
             }
         }

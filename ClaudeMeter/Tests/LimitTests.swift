@@ -84,6 +84,40 @@ final class LimitTests: XCTestCase {
         XCTAssertNotEqual(requests[2].identifier, requests[3].identifier)
     }
 
+    func testCustomWarningsHandleBurstsAndDoNotReplayMutedCrossings() {
+        var requests: [UNNotificationRequest] = []
+        var alerts = NotificationManager { requests.append($0) }
+        func read(_ value: Double, warnings: Set<Int>) {
+            alerts.check(UsageData(limits: [limit(.weekly, value)], date: now), for: .codex,
+                         notifyOnReset: false, thresholds: warnings)
+        }
+        read(49.9, warnings: [50])
+        read(89, warnings: [50, 70])
+        read(90, warnings: [95, 100])
+        read(96, warnings: [])
+        read(97, warnings: [95, 100])
+        read(100, warnings: [100])
+        read(100, warnings: [100])
+        XCTAssertEqual(requests.map { $0.content.body.prefix { $0 != " " } }, ["89%", "100%"])
+    }
+
+    func testRecoveryIsIndependentOfWarningsWithoutAResetDate() {
+        for warnings: Set<Int> in [[], [50, 70], [100]] {
+            var alerts = NotificationManager()
+            func read(_ value: Double) -> String? {
+                alerts.alert(for: limit(.session, value, end: nil), provider: .claude,
+                             at: now, thresholds: warnings)?.content.title
+            }
+            XCTAssertEqual(read(50), warnings.contains(50) ? "Claude · 5-hour limit" : nil)
+            XCTAssertNil(read(10))
+            XCTAssertEqual(read(51), warnings.contains(50) ? "Claude · 5-hour limit" : nil)
+            _ = read(100)
+            XCTAssertNil(read(99))
+            XCTAssertEqual(read(60), "Claude · 5-hour limit reset")
+            XCTAssertNil(read(60))
+        }
+    }
+
     func testExpiredReadingsAreIgnoredUntilFreshUsageArrives() {
         var alerts = NotificationManager()
         alerts.seed(UsageData(limits: [limit(.session, 100)]), for: .claude)

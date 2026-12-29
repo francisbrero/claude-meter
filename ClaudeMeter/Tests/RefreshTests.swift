@@ -9,8 +9,10 @@ private final class StubUsageAPI: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         let url = request.url!
         let isClaude = url.host == "api.anthropic.com"
-        let status = request.value(forHTTPHeaderField: "Authorization") == "Bearer expired" ? 401 : 200
-        let json = isClaude ? #"{"seven_day":{"utilization":42}}"#
+        let auth = request.value(forHTTPHeaderField: "Authorization")
+        let status = auth == "Bearer expired" ? 401 : 200
+        let percent = auth == "Bearer higher" ? 65 : 42
+        let json = isClaude ? #"{"seven_day":{"utilization":\#(percent)}}"#
                             : #"{"rate_limit":{"primary_window":{"used_percent":10}}}"#
         let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
@@ -44,6 +46,45 @@ final class RefreshTests: XCTestCase {
             launch().displayMode = mode
             XCTAssertEqual(launch().displayMode, mode)
         }
+    }
+
+    @MainActor
+    func testMenuSettingsSurviveRelaunchIncludingNoWarnings() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        func launch() -> UsageManager { UsageManager(defaults: defaults) }
+        let manager = launch()
+        XCTAssertFalse(manager.iconOnly)
+        XCTAssertEqual(manager.refreshInterval, 120)
+        XCTAssertEqual(manager.thresholds, [80, 90])
+        manager.iconOnly = true
+        manager.displayMode = .auto
+        manager.thresholds = [50, 95, 100]
+        for interval in [300.0, 600, 120] {
+            manager.refreshInterval = interval
+            let next = launch()
+            XCTAssertEqual(next.refreshInterval, interval)
+            XCTAssertTrue(next.iconOnly)
+            XCTAssertEqual(next.displayMode, .auto)
+            XCTAssertEqual(next.thresholds, [50, 95, 100])
+        }
+        manager.thresholds.removeAll()
+        XCTAssertTrue(launch().thresholds.isEmpty)
+        defaults.set(-1, forKey: "refreshInterval")
+        defaults.set([50, 50, 101], forKey: "usageWarnings")
+        XCTAssertEqual(launch().refreshInterval, 120)
+        XCTAssertEqual(launch().thresholds, [50])
+    }
+
+    @MainActor
+    func testRefreshUsesCurrentWarningChoices() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        var requests: [UNNotificationRequest] = []
+        let manager = UsageManager(defaults: defaults, client: client { _ in "higher" }, cache: cache,
+                                   alerts: NotificationManager { requests.append($0) })
+        manager.thresholds = [50]
+        await manager.refresh()
+        await manager.refresh()
+        XCTAssertEqual(requests.map(\.content.title), ["Claude · Weekly limit"])
     }
 
     @MainActor
