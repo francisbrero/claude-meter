@@ -1,11 +1,6 @@
 import Combine
 import Foundation
 
-struct ProviderState {
-    var usage: UsageData?
-    var error: String?
-}
-
 @MainActor
 final class UsageManager: ObservableObject {
     static let intervals: [TimeInterval] = [120, 300, 600]
@@ -66,7 +61,7 @@ final class UsageManager: ObservableObject {
                         let usage = try await client.fetch(provider, token: token)
                         try Task.checkCancellation()
                         cache.save(usage, for: provider)
-                        state = ProviderState(usage: usage)
+                        state.record(usage)
                     } catch {
                         state.error = error.localizedDescription
                     }

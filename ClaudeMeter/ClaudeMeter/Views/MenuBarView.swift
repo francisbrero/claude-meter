@@ -198,6 +198,9 @@ private struct ProviderCard: View {
             if let spending = limit.spending {
                 Text(spending).font(.callout).foregroundStyle(.secondary)
             }
+            if let change = state.change(for: limit, at: now) {
+                Text(change.label).font(.callout).foregroundStyle(.secondary)
+            }
         }
     }
 

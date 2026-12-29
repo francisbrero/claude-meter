@@ -147,8 +147,31 @@ final class RefreshTests: XCTestCase {
         XCTAssertNil(manager.states[.codex])
         let state = try XCTUnwrap(manager.states[.claude])
         XCTAssertNotNil(state.error)
+        XCTAssertTrue(state.samples.isEmpty)
         XCTAssertEqual(state.usage?.date, usage.date)
         XCTAssertEqual(state.usage?.featured(for: .auto)?.utilization, 20)
         XCTAssertEqual(cache.load(.claude)?.date, usage.date)
+    }
+
+    @MainActor
+    func testRecentChangesUseOnlySuccessfulReadingsAndStayOutOfTheCache() async throws {
+        let then = Date(timeIntervalSinceNow: -600)
+        for (provider, kind, value) in [(Provider.claude, UsageLimit.Kind.weekly, 24.0), (.codex, .session, 7)] {
+            let limit = UsageLimit(name: kind, utilization: value, resetTime: nil)
+            cache.save(UsageData(limits: [limit], date: then), for: provider)
+        }
+        let manager = UsageManager(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)),
+                                   client: client { _ in "sample" }, cache: cache)
+        await manager.refresh()
+        for (provider, expected) in [(Provider.claude, 18.0), (.codex, 3)] {
+            let state = try XCTUnwrap(manager.states[provider])
+            let limit = try XCTUnwrap(state.usage?.limits.first)
+            let change = try XCTUnwrap(state.change(for: limit, at: .now))
+            XCTAssertEqual(change.points, expected)
+            XCTAssertEqual(change.elapsed, 600, accuracy: 5)
+            let file = cache.directory.appending(path: "\(provider.rawValue).json")
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+            XCTAssertEqual(Set(json.keys), ["date", "limits"])
+        }
     }
 }
