@@ -5,7 +5,7 @@
 Track **Claude Code** and **OpenAI Codex** usage limits in your Mac’s menu bar.<br>
 See when your five-hour and weekly limits reset. Get alerts at **80%** and **90%**.
 
-**[Download](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip)** · [Setup](#get-started) · [Build from source](SETUP.md)
+**[Download](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip)** · [Setup](#get-started) · [Screenshots](#read-your-usage)
 
 macOS 13 Ventura or later · Runs natively on Apple silicon and Intel Macs
 
@@ -26,27 +26,50 @@ If you’re already signed in to Claude Code or Codex, skip to step 2.
    - [Install Claude Code](https://code.claude.com/docs/en/quickstart), then run `claude auth login` and sign in with Claude.
    - [Install Codex CLI](https://developers.openai.com/codex/cli/), then run `codex login` and choose **Sign in with ChatGPT**.
 2. Unzip [AIMeter.zip](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip), drag **AI Meter.app** into **Applications**, and open it.
-3. Look for the provider icons at the top of your screen. Click them to open AI Meter. There’s no Dock icon. Allow notifications if you want alerts.
+3. Click the provider icons in the menu bar at the top of your screen. If you see [Connect an account](docs/screenshots/connect.png), sign in and click **↻**. Allow notifications if you want alerts.
 
-On **first launch**, macOS may warn that it can’t verify the developer. AI Meter uses an ad hoc signature and hasn’t been notarized by Apple. Review [Apple’s guidance](https://support.apple.com/en-us/102445) and use **System Settings → Privacy & Security → Open Anyway** only if you trust the download.
+On **first launch**, macOS may warn that it can’t verify the developer. AI Meter uses an ad hoc signature and hasn’t been notarized by Apple. Review [Apple’s guidance](https://support.apple.com/en-us/102445) and use **System Settings → Privacy & Security → Open Anyway** only if you trust the download. You can also [build from source with Xcode](SETUP.md).
 
 To update, quit AI Meter from the menu bar, replace the copy in **Applications**, and reopen it. Your display choice is preserved.
 
 ## Read your usage
 
-The menu bar shows **percentage used**. At 92%, you have 8% left. The numbers turn orange at 70% and red at 90%.
+The menu bar shows **percentage used**. At 92%, you have 8% left. Numbers turn orange at 70% and red at 90%.
 
-Choose **Auto** to see each provider’s highest percentage. In the example above, that’s Claude’s five-hour limit and Codex’s weekly limit. Hover over AI Meter to see which limits it picked. To pin one window, choose **Weekly** or **5 hours**.
+Choose a display mode at the bottom of the panel. The examples below use the same readings. Click any mode to open its full screenshot.
 
-Open the panel to see all limits your plan reports, including Claude model quotas, monthly spending and Codex code review. Uncapped spending appears in dollars. Hover over a countdown for the exact reset time.
+| [5 hours](docs/screenshots/5-hours.png) | [Weekly](docs/screenshots/weekly.png) | [Auto](screenshot.png) |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/bar-5-hours.png" alt="Five hours. Claude 92%, Codex 12%." width="144">](docs/screenshots/5-hours.png) | [<img src="docs/screenshots/bar-weekly.png" alt="Weekly. Claude 34%, Codex 78%." width="144">](docs/screenshots/weekly.png) | [<img src="docs/screenshots/bar-auto.png" alt="Auto. Claude 92%, Codex 78%." width="144">](screenshot.png) |
 
-AI Meter refreshes every **two minutes** by default. Click **↻** or press **⌘R** with the panel open to refresh immediately. Enable **Launch at Login** in the gear menu to start it automatically.
+**Auto** shows the highest percentage for each provider. Here, Claude has used 34% of its weekly allowance but 92% of its five-hour allowance. Codex is closer to its weekly limit at 78%. Hover over AI Meter to see which limits it picked.
+
+Open the panel to see all reported limits, including Codex code review. Hover over a countdown for the exact reset time. AI Meter refreshes every **two minutes** by default. Click **↻** or press **⌘R** with the panel open to refresh immediately.
+
+<details>
+<summary>See Claude model limits and monthly spending</summary>
+
+In this example, Auto shows **Sonnet at 82%**. The account has also spent **$36 of $60** this month. If your plan has no spending cap, [AI Meter shows the dollar amount](docs/screenshots/monthly-spend.png).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/limits-dark.png">
+  <img src="docs/screenshots/limits.png" alt="Claude usage with Sonnet at 82%, five hours at 26%, weekly at 45% and monthly spending at 60%." width="380">
+</picture>
+
+</details>
 
 ### Notifications
 
 **Alerts work independently** for each limit. You still get a five-hour warning when weekly usage is already at 95%. Crossing both thresholds in one refresh triggers a single alert for that limit.
 
-**Reset notifications** tell you when a limit that reached 100% becomes available again. AI Meter waits for a successful refresh. To keep only threshold warnings, turn off **Notify When a Full Limit Resets** in the gear menu.
+If you reach **100%**, AI Meter alerts you when a refresh confirms that you can use that allowance again.
+
+Click the **gear** in the upper-right corner of the panel. Uncheck **Notify When a Full Limit Resets** to keep only threshold warnings. You can also enable **Launch at Login** here.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
+  <img src="docs/screenshots/settings.png" alt="Settings menu with Notify When a Full Limit Resets checked, Launch at Login unchecked, and Quit AI Meter." width="276">
+</picture>
 
 ## Privacy
 
@@ -58,6 +81,7 @@ The [usage cache](ClaudeMeter/ClaudeMeter/Services/UsageManager.swift) in `~/Lib
 
 | Problem | What to try |
 | --- | --- |
+| No Dock icon | AI Meter runs in the menu bar. Look for the provider percentages or the [gauge icon](docs/screenshots/connect.png). |
 | Missing provider or expired sign-in | [Sign in again](#get-started), then click **↻**. |
 | Stale reading | Check the update time. AI Meter keeps the last reading and retries after network errors and rate limits. |
 | No alerts | Allow notifications in **System Settings → Notifications → AI Meter**. |
