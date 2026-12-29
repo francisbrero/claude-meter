@@ -3,49 +3,75 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		054C53B1A923C4987518D94D /* UsageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1652AA5B74C7ED338F39411D /* UsageManager.swift */; };
+		11F4FBF0B577B93AAA8141A1 /* UsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB1C117E04B09466953A1CC /* UsageTests.swift */; };
 		163F8314B17B330F678A019D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6367467EED64CE9C669FF9AD /* Assets.xcassets */; };
-		25BE2679B139D960A818DA1A /* CodexCredentialService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263DFCB77B7118DD24BDC77E /* CodexCredentialService.swift */; };
+		1F314DC5F9598EBC811D36D9 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD133636D8E0A91DF69A67A /* KeychainService.swift */; };
+		204E512C315673A941CE832D /* LimitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6128229F5058396484419FA /* LimitTests.swift */; };
 		41C7BC567BBAFD046DD36E06 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD133636D8E0A91DF69A67A /* KeychainService.swift */; };
+		4893DFCEDCEAF7F7076786F2 /* codex-icon.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 9EEF6319005BBD041FC06939 /* codex-icon.pdf */; };
+		50B88913F3213451C6E0D7DF /* claude-icon.pdf in Resources */ = {isa = PBXBuildFile; fileRef = B92B992B1C949A369D399EBF /* claude-icon.pdf */; };
+		5FE2B5A4A01A536D3930E830 /* CodexProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9136055D8015279457DF47F3 /* CodexProvider.swift */; };
 		62669B97A2A31B91DDAC2D6F /* UsageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1652AA5B74C7ED338F39411D /* UsageManager.swift */; };
 		6AF6AF36ACC738558614A461 /* CodexProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9136055D8015279457DF47F3 /* CodexProvider.swift */; };
+		71DA2441B1950606306ECE90 /* SettingsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A1F22F127E52D9C41D4A55 /* SettingsMenu.swift */; };
 		7CFE5486D908266205C461E3 /* UsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846393251434006BB05A3933 /* UsageProvider.swift */; };
+		7FA375F48FD9FBDE20A35405 /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 561D84746AAA2883C06D3EB3 /* ClaudeProvider.swift */; };
 		82C5528B9D4205E678519753 /* UsageData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EC34CE28B3E13070487010 /* UsageData.swift */; };
+		93F4AEDB89004F5C040140BA /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = E29DEF17F861856605C87EAE /* LICENSE */; };
+		94CF8E0D350D875D95A834D8 /* UsageData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EC34CE28B3E13070487010 /* UsageData.swift */; };
 		97D5ABFE1259FBDD347D47FD /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04E8077AD35F6D1E9ABADE6 /* NotificationManager.swift */; };
-		9880A4A56DCA83B1C645793A /* LaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D9C98E73AE02957B82EB68 /* LaunchAtLogin.swift */; };
+		AE550E51436A6A90C7B4FBCD /* RefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45D0D3E8133F8EB5F48E6F39 /* RefreshTests.swift */; };
+		BF5873D0BA9D58C431770A90 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04E8077AD35F6D1E9ABADE6 /* NotificationManager.swift */; };
 		BF68FE6C3E923B372B736FE5 /* AIMeterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5902AA5070644DEAC26C3381 /* AIMeterApp.swift */; };
 		E2A323A2005A623E972CC64D /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46A9E371732EBF8F15C1C5A8 /* MenuBarView.swift */; };
-		EC4402ABFAC693CAEDE31BBD /* AnthropicAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38058BD5C5B785214309385B /* AnthropicAPIClient.swift */; };
+		FEE6E917EFECD25482EF2A67 /* UsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846393251434006BB05A3933 /* UsageProvider.swift */; };
 		FFCBAD138BD4C0FE933A05B2 /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 561D84746AAA2883C06D3EB3 /* ClaudeProvider.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1652AA5B74C7ED338F39411D /* UsageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageManager.swift; sourceTree = "<group>"; };
 		1ADE64FA2470BA4C9E519EDA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		263DFCB77B7118DD24BDC77E /* CodexCredentialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexCredentialService.swift; sourceTree = "<group>"; };
-		38058BD5C5B785214309385B /* AnthropicAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicAPIClient.swift; sourceTree = "<group>"; };
 		3810A81D088E820AD7CE8EB1 /* AIMeter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AIMeter.entitlements; sourceTree = "<group>"; };
+		45D0D3E8133F8EB5F48E6F39 /* RefreshTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshTests.swift; sourceTree = "<group>"; };
 		46A9E371732EBF8F15C1C5A8 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		4BD133636D8E0A91DF69A67A /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		51A1F22F127E52D9C41D4A55 /* SettingsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMenu.swift; sourceTree = "<group>"; };
 		561D84746AAA2883C06D3EB3 /* ClaudeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeProvider.swift; sourceTree = "<group>"; };
 		58EC34CE28B3E13070487010 /* UsageData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageData.swift; sourceTree = "<group>"; };
 		5902AA5070644DEAC26C3381 /* AIMeterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIMeterApp.swift; sourceTree = "<group>"; };
+		59EB1DC7A705414EE39446A3 /* AI Meter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AI Meter.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6367467EED64CE9C669FF9AD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		846393251434006BB05A3933 /* UsageProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageProvider.swift; sourceTree = "<group>"; };
 		9136055D8015279457DF47F3 /* CodexProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexProvider.swift; sourceTree = "<group>"; };
-		E0D9C98E73AE02957B82EB68 /* LaunchAtLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLogin.swift; sourceTree = "<group>"; };
+		9EEF6319005BBD041FC06939 /* codex-icon.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "codex-icon.pdf"; sourceTree = "<group>"; };
+		9FB1C117E04B09466953A1CC /* UsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageTests.swift; sourceTree = "<group>"; };
+		AD62DCDA17582BCA7E2EDA22 /* AIMeterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AIMeterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B92B992B1C949A369D399EBF /* claude-icon.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "claude-icon.pdf"; sourceTree = "<group>"; };
+		E29DEF17F861856605C87EAE /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		E6128229F5058396484419FA /* LimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitTests.swift; sourceTree = "<group>"; };
 		F04E8077AD35F6D1E9ABADE6 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
-		FE73A1851218DA4462AA95A8 /* AIMeter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIMeter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		3A003F09EA8D5DF129F3F8F1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B92B992B1C949A369D399EBF /* claude-icon.pdf */,
+				9EEF6319005BBD041FC06939 /* codex-icon.pdf */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		3A0C0389BBE9B479D7C39C5B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				FE73A1851218DA4462AA95A8 /* AIMeter.app */,
+				59EB1DC7A705414EE39446A3 /* AI Meter.app */,
+				AD62DCDA17582BCA7E2EDA22 /* AIMeterTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,9 +87,21 @@
 		6BA9FA428F6CE28CCADE8B16 = {
 			isa = PBXGroup;
 			children = (
+				DA7E8EA46A1CEFA0320EF96A /* claude-meter */,
 				A266EA2CBB98938863C3DC51 /* ClaudeMeter */,
+				A1771816C65CD55396ECCC05 /* Tests */,
 				3A0C0389BBE9B479D7C39C5B /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		A1771816C65CD55396ECCC05 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				E6128229F5058396484419FA /* LimitTests.swift */,
+				45D0D3E8133F8EB5F48E6F39 /* RefreshTests.swift */,
+				9FB1C117E04B09466953A1CC /* UsageTests.swift */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		A266EA2CBB98938863C3DC51 /* ClaudeMeter */ = {
@@ -74,6 +112,7 @@
 				6367467EED64CE9C669FF9AD /* Assets.xcassets */,
 				1ADE64FA2470BA4C9E519EDA /* Info.plist */,
 				62F018C607F63D5D8E6F3A8F /* Models */,
+				3A003F09EA8D5DF129F3F8F1 /* Resources */,
 				D6596C351D281F16F5CBCCF7 /* Services */,
 				BEBE4EB37F449777262A87DA /* Views */,
 			);
@@ -84,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				46A9E371732EBF8F15C1C5A8 /* MenuBarView.swift */,
+				51A1F22F127E52D9C41D4A55 /* SettingsMenu.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -91,12 +131,9 @@
 		D6596C351D281F16F5CBCCF7 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				38058BD5C5B785214309385B /* AnthropicAPIClient.swift */,
 				561D84746AAA2883C06D3EB3 /* ClaudeProvider.swift */,
-				263DFCB77B7118DD24BDC77E /* CodexCredentialService.swift */,
 				9136055D8015279457DF47F3 /* CodexProvider.swift */,
 				4BD133636D8E0A91DF69A67A /* KeychainService.swift */,
-				E0D9C98E73AE02957B82EB68 /* LaunchAtLogin.swift */,
 				F04E8077AD35F6D1E9ABADE6 /* NotificationManager.swift */,
 				1652AA5B74C7ED338F39411D /* UsageManager.swift */,
 				846393251434006BB05A3933 /* UsageProvider.swift */,
@@ -104,9 +141,33 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		DA7E8EA46A1CEFA0320EF96A /* claude-meter */ = {
+			isa = PBXGroup;
+			children = (
+				E29DEF17F861856605C87EAE /* LICENSE */,
+			);
+			name = "claude-meter";
+			path = ..;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		287777A5CFB96D65FDA4EE52 /* AIMeterTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E19C2E5FDB64A3AA34895904 /* Build configuration list for PBXNativeTarget "AIMeterTests" */;
+			buildPhases = (
+				C8B6302171984AF7441FCEED /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AIMeterTests;
+			productName = AIMeterTests;
+			productReference = AD62DCDA17582BCA7E2EDA22 /* AIMeterTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		A92723C49AEADF802953D655 /* AIMeter */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 4F3AF1FF0CFC41DD3782D5B1 /* Build configuration list for PBXNativeTarget "AIMeter" */;
@@ -119,10 +180,8 @@
 			dependencies = (
 			);
 			name = AIMeter;
-			packageProductDependencies = (
-			);
 			productName = AIMeter;
-			productReference = FE73A1851218DA4462AA95A8 /* AIMeter.app */;
+			productReference = 59EB1DC7A705414EE39446A3 /* AI Meter.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -148,12 +207,11 @@
 				en,
 			);
 			mainGroup = 6BA9FA428F6CE28CCADE8B16;
-			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				A92723C49AEADF802953D655 /* AIMeter */,
+				287777A5CFB96D65FDA4EE52 /* AIMeterTests */,
 			);
 		};
 /* End PBXProject section */
@@ -164,6 +222,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				163F8314B17B330F678A019D /* Assets.xcassets in Resources */,
+				93F4AEDB89004F5C040140BA /* LICENSE in Resources */,
+				50B88913F3213451C6E0D7DF /* claude-icon.pdf in Resources */,
+				4893DFCEDCEAF7F7076786F2 /* codex-icon.pdf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,17 +236,32 @@
 			buildActionMask = 2147483647;
 			files = (
 				BF68FE6C3E923B372B736FE5 /* AIMeterApp.swift in Sources */,
-				EC4402ABFAC693CAEDE31BBD /* AnthropicAPIClient.swift in Sources */,
 				FFCBAD138BD4C0FE933A05B2 /* ClaudeProvider.swift in Sources */,
-				25BE2679B139D960A818DA1A /* CodexCredentialService.swift in Sources */,
 				6AF6AF36ACC738558614A461 /* CodexProvider.swift in Sources */,
 				41C7BC567BBAFD046DD36E06 /* KeychainService.swift in Sources */,
-				9880A4A56DCA83B1C645793A /* LaunchAtLogin.swift in Sources */,
 				E2A323A2005A623E972CC64D /* MenuBarView.swift in Sources */,
 				97D5ABFE1259FBDD347D47FD /* NotificationManager.swift in Sources */,
+				71DA2441B1950606306ECE90 /* SettingsMenu.swift in Sources */,
 				82C5528B9D4205E678519753 /* UsageData.swift in Sources */,
 				62669B97A2A31B91DDAC2D6F /* UsageManager.swift in Sources */,
 				7CFE5486D908266205C461E3 /* UsageProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8B6302171984AF7441FCEED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7FA375F48FD9FBDE20A35405 /* ClaudeProvider.swift in Sources */,
+				5FE2B5A4A01A536D3930E830 /* CodexProvider.swift in Sources */,
+				1F314DC5F9598EBC811D36D9 /* KeychainService.swift in Sources */,
+				204E512C315673A941CE832D /* LimitTests.swift in Sources */,
+				BF5873D0BA9D58C431770A90 /* NotificationManager.swift in Sources */,
+				AE550E51436A6A90C7B4FBCD /* RefreshTests.swift in Sources */,
+				94CF8E0D350D875D95A834D8 /* UsageData.swift in Sources */,
+				054C53B1A923C4987518D94D /* UsageManager.swift in Sources */,
+				FEE6E917EFECD25482EF2A67 /* UsageProvider.swift in Sources */,
+				11F4FBF0B577B93AAA8141A1 /* UsageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,7 +302,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -245,7 +321,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -276,13 +352,31 @@
 			};
 			name = Debug;
 		};
+		740C1519EFDA502A50E75798 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.francisbrero.AIMeterTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 		9A71CF22C88798E165433007 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_OPTIMIZATION = space;
 				CODE_SIGN_ENTITLEMENTS = ClaudeMeter/AIMeter.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = ClaudeMeter/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -292,8 +386,26 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.francisbrero.AIMeter;
 				PRODUCT_NAME = "AI Meter";
 				SDKROOT = macosx;
+				STRIP_INSTALLED_PRODUCT = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
 			};
 			name = Release;
+		};
+		A6EA7CA9EA4F2F7D9549F5ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.francisbrero.AIMeterTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
 		};
 		FF0547A3B01973150AE77363 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -329,7 +441,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -342,7 +454,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.3.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -370,6 +482,15 @@
 			buildConfigurations = (
 				303EE899F042BD7D5DBA3910 /* Debug */,
 				FF0547A3B01973150AE77363 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E19C2E5FDB64A3AA34895904 /* Build configuration list for PBXNativeTarget "AIMeterTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6EA7CA9EA4F2F7D9549F5ED /* Debug */,
+				740C1519EFDA502A50E75798 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

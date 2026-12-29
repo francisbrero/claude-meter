@@ -1,138 +1,68 @@
-# AI Meter 🔋
+<div align="center">
 
-A lightweight macOS menu bar app that displays your AI usage limits at a glance. Supports multiple providers including **Claude** and **Codex**.
+# AI Meter for macOS
 
-![macOS](https://img.shields.io/badge/macOS-13.0+-blue)
-![Swift](https://img.shields.io/badge/Swift-5.9+-orange)
-![License](https://img.shields.io/badge/license-MIT-green)
+Track **Claude Code** and **OpenAI Codex** usage limits in your Mac’s menu bar.<br>
+See when your five-hour and weekly limits reset. Get alerts at **80%** and **90%**.
 
-<img alt="AI Meter screenshot" src="screenshot.png" width="301" />
+**[Download](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip)** · [Setup](#get-started) · [Build from source](SETUP.md)
 
-## Features
+macOS 13 Ventura or later · Runs natively on Apple silicon and Intel Macs
 
-- 🤖 **Multi-provider** — Track Claude and Codex usage side by side
-- 🔄 **Auto-refresh** — Updates every 2 minutes (configurable)
-- 🚦 **Color-coded status** — Green (<70%), Yellow (70-90%), Red (>90%)
-- ⏱️ **Reset countdown** — Time until session and weekly limits reset
-- 📊 **Session & Weekly limits** — Both displayed in dropdown per provider
-- 🔔 **Threshold alerts** — Notifications at 80% and 90% usage
-- 🎛️ **Display mode** — Toggle between Weekly and 5-Hour view in menu bar
-- 🪶 **Lightweight** — Native Swift, minimal resources
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
+  <img alt="AI Meter in Auto mode. The menu bar shows Claude at 92% and Codex at 78%. The panel identifies their five-hour and weekly limits and reset times." src="screenshot.png" width="380" />
+</picture>
 
-## Installation
+*Auto mode with sample data*
 
-### Download
-1. Go to [Releases](https://github.com/francisbrero/claude-meter/releases)
-2. Download `AIMeter.zip`
-3. Unzip and drag `AI Meter.app` to your Applications folder
-4. **Right-click** the app and select **"Open"** (important - see below)
+</div>
 
-### First Launch - Gatekeeper Warning
+## Get started
 
-Since the app is not signed with an Apple Developer certificate, macOS will show a warning. This is normal for open-source apps distributed outside the App Store.
+If you’re already signed in to Claude Code or Codex, skip to step 2.
 
-**To open the app:**
-1. **Right-click** (or Control-click) on `AI Meter.app`
-2. Select **"Open"** from the context menu
-3. Click **"Open"** in the dialog that appears
+1. Connect one or both accounts in Terminal. API keys alone don’t provide subscription usage.
+   - [Install Claude Code](https://code.claude.com/docs/en/quickstart), then run `claude auth login` and sign in with Claude.
+   - [Install Codex CLI](https://developers.openai.com/codex/cli/), then run `codex login` and choose **Sign in with ChatGPT**.
+2. Unzip [AIMeter.zip](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip), drag **AI Meter.app** into **Applications**, and open it.
+3. Look for the provider icons at the top of your screen. Click them to open AI Meter. There’s no Dock icon. Allow notifications if you want alerts.
 
-You only need to do this once. After that, the app will open normally.
+On **first launch**, macOS may warn that it can’t verify the developer. AI Meter uses an ad hoc signature and hasn’t been notarized by Apple. Review [Apple’s guidance](https://support.apple.com/en-us/102445) and use **System Settings → Privacy & Security → Open Anyway** only if you trust the download.
 
-**If you see "App can't be opened" or accidentally double-clicked:**
-1. Go to **System Settings → Privacy & Security**
-2. Scroll down to find the AI Meter message
-3. Click **"Open Anyway"**
+To update, quit AI Meter from the menu bar, replace the copy in **Applications**, and reopen it. Your display choice is preserved.
 
-### Build from Source
-```bash
-git clone https://github.com/francisbrero/claude-meter.git
-cd claude-meter/ClaudeMeter
-xcodegen generate  # requires XcodeGen: brew install xcodegen
-open AIMeter.xcodeproj
-```
-Then build with ⌘B and run with ⌘R.
+## Read your usage
 
-## Requirements
+The menu bar shows **percentage used**. At 92%, you have 8% left. The numbers turn orange at 70% and red at 90%.
 
-- macOS 13.0 (Ventura) or later
-- [Claude Code CLI](https://claude.ai/code) and/or [Codex CLI](https://github.com/openai/codex) installed and logged in
+Choose **Auto** to see each provider’s highest percentage. In the example above, that’s Claude’s five-hour limit and Codex’s weekly limit. Hover over AI Meter to see which limits it picked. To pin one window, choose **Weekly** or **5 hours**.
 
-## Setup
+Open the panel to see all limits your plan reports, including Claude model quotas, monthly spending and Codex code review. Uncapped spending appears in dollars. Hover over a countdown for the exact reset time.
 
-### Claude
-1. Install Claude Code if you haven't already:
-   ```bash
-   npm install -g @anthropic-ai/claude-code
-   ```
+AI Meter refreshes every **two minutes** by default. Click **↻** or press **⌘R** with the panel open to refresh immediately. Enable **Launch at Login** in the gear menu to start it automatically.
 
-2. Log in to Claude Code:
-   ```bash
-   claude
-   ```
+### Notifications
 
-### Codex
-1. Install Codex CLI and log in:
-   ```bash
-   codex
-   ```
+**Alerts work independently** for each limit. You still get a five-hour warning when weekly usage is already at 95%. Crossing both thresholds in one refresh triggers a single alert for that limit.
 
-AI Meter reads your credentials from macOS Keychain automatically. Providers that aren't configured will simply not appear in the menu bar.
-
-## How It Works
-
-AI Meter reads your OAuth credentials from macOS Keychain and queries usage API endpoints for each configured provider. Providers are fetched concurrently with automatic retry on network errors.
-
-> **Note:** This uses undocumented APIs that could change at any time. The app will gracefully handle API changes but may stop working if providers modify their endpoints.
-
-## Status Colors
-
-| Status | Color | Usage |
-|--------|-------|-------|
-| Normal | 🟢 Green | < 70% |
-| Warning | 🟡 Yellow | 70-90% |
-| Critical | 🔴 Red | > 90% |
+**Reset notifications** tell you when a limit that reached 100% becomes available again. AI Meter waits for a successful refresh. To keep only threshold warnings, turn off **Notify When a Full Limit Resets** in the gear menu.
 
 ## Privacy
 
-- 🔒 Your credentials never leave your machine
-- 📵 No analytics or telemetry
-- 🚫 No data sent anywhere except provider APIs
-- 👀 Open source — verify the code yourself
+AI Meter [reads CLI credentials](ClaudeMeter/ClaudeMeter/Services/KeychainService.swift) from macOS Keychain or, for file-based Codex logins, `~/.codex/auth.json`. It [sends each token only to its provider](ClaudeMeter/ClaudeMeter/Services/UsageProvider.swift) to request usage. It collects no analytics and doesn’t read prompts or project files.
+
+The [usage cache](ClaudeMeter/ClaudeMeter/Services/UsageManager.swift) in `~/Library/Application Support/AIMeter/Cache/` excludes credentials. On launch, AI Meter can restore readings less than an hour old.
 
 ## Troubleshooting
 
-### "Not logged in to Claude Code"
-Run `claude` in Terminal and complete the login flow.
+| Problem | What to try |
+| --- | --- |
+| Missing provider or expired sign-in | [Sign in again](#get-started), then click **↻**. |
+| Stale reading | Check the update time. AI Meter keeps the last reading and retries after network errors and rate limits. |
+| No alerts | Allow notifications in **System Settings → Notifications → AI Meter**. |
+| No Auto option | [Update to the latest release](https://github.com/francisbrero/claude-meter/releases/latest). Auto requires v2.3.0 or later. |
 
-### "Token missing required scope"
-Your OAuth token was created before the usage API scope existed. Fix:
-```bash
-claude logout
-claude
-```
-Then re-authenticate. The new token will have the required `user:profile` scope.
+AI Meter is an independent, open-source Swift app. It relies on undocumented provider endpoints that can change. If something breaks, [report an issue](https://github.com/francisbrero/claude-meter/issues) with your macOS version, AI Meter release and affected provider. Never share credentials.
 
-### "App can't be opened" / Gatekeeper warning
-See the [Installation section](#first-launch---gatekeeper-warning) above. You need to right-click → Open the first time.
-
-### App doesn't appear in menubar
-The icon might be hidden behind the notch on newer MacBooks. Try holding ⌘ (Command) and dragging in the menu bar to rearrange icons. Also check if the app is running in Activity Monitor.
-
-### Usage shows wrong values
-Click the refresh button (↻) in the dropdown. If still wrong, your session may have expired — run `claude` or `codex` again.
-
-## Contributing
-
-PRs welcome! Please open an issue first to discuss major changes.
-
-## License
-
-MIT License — do whatever you want with it.
-
-## Disclaimer
-
-This is an unofficial tool not affiliated with Anthropic or OpenAI. It uses undocumented APIs that may change without notice.
-
----
-
-Made with 🔧 by [@francisbrero](https://github.com/francisbrero)
+[Release notes](https://github.com/francisbrero/claude-meter/releases/latest) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [@francisbrero](https://github.com/francisbrero)

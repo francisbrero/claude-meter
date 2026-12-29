@@ -8,23 +8,31 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5"
-    MARKETING_VERSION: "2.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "2.3.0"
+    CURRENT_PROJECT_VERSION: "2"
 
 targets:
   AIMeter:
     type: application
+    productName: AI Meter
     platform: macOS
     sources:
       - path: ClaudeMeter
         excludes:
           - "**/.DS_Store"
+      - path: ../LICENSE
+        buildPhase: resources
     info:
       path: ClaudeMeter/Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSUIElement: true
     entitlements:
       path: ClaudeMeter/AIMeter.entitlements
     settings:
       base:
+        PRODUCT_NAME: AI Meter
         PRODUCT_BUNDLE_IDENTIFIER: com.francisbrero.AIMeter
         INFOPLIST_FILE: ClaudeMeter/Info.plist
         CODE_SIGN_ENTITLEMENTS: ClaudeMeter/AIMeter.entitlements
@@ -32,4 +40,23 @@ targets:
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
-        PRODUCT_NAME: AI Meter
+      configs:
+        Release:
+          ASSETCATALOG_COMPILER_OPTIMIZATION: space
+          SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+          DEPLOYMENT_POSTPROCESSING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+    scheme:
+      testTargets: [AIMeterTests]
+
+  AIMeterTests:
+    type: bundle.unit-test
+    platform: macOS
+    # Run without launching the menu bar app or reading the user's accounts.
+    sources:
+      - Tests
+      - ClaudeMeter/Models
+      - ClaudeMeter/Services
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES

@@ -1,171 +1,106 @@
-//
-//  UsageProvider.swift
-//  AIMeter
-//
-
 import Foundation
-import SwiftUI
 
-// MARK: - Provider Protocol
+enum Provider: String, CaseIterable {
+    case claude, codex
 
-protocol UsageProvider {
-    var id: String { get }
-    var name: String { get }
-    var icon: String { get }  // Fallback emoji
-    var iconName: String? { get }  // Asset catalog or SF Symbol name
-    var accentColor: Color { get }
-    var isAvailable: Bool { get }
+    var name: String { rawValue.capitalized }
 
-    func fetchUsage() async throws -> ProviderUsageResponse
-}
+    private static let userAgent = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+        .map { "AIMeter/\($0)" } ?? "AIMeter"
 
-// MARK: - Response Models
-
-struct ProviderUsageResponse {
-    let limits: [UsageLimit]
-
-    /// Returns the highest utilization across all limits
-    var maxUtilization: Double {
-        limits.map(\.utilization).max() ?? 0
-    }
-}
-
-struct UsageLimit {
-    let name: String
-    let utilization: Double  // 0-100
-    let resetTime: Date?
-    let isUnlimited: Bool
-    let creditsUsed: Double?
-
-    init(name: String, utilization: Double, resetTime: Date?, isUnlimited: Bool = false, creditsUsed: Double? = nil) {
-        self.name = name
-        self.utilization = utilization
-        self.resetTime = resetTime
-        self.isUnlimited = isUnlimited
-        self.creditsUsed = creditsUsed
+    func request(token: String) -> URLRequest {
+        let endpoint = self == .claude
+            ? "https://api.anthropic.com/api/oauth/usage"
+            : "https://chatgpt.com/backend-api/wham/usage"
+        var request = URLRequest(url: URL(string: endpoint)!)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        if self == .claude {
+            request.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        return request
     }
 
-    /// Dollar cost for unlimited plans (used_credits is in cents USD)
-    var dollarCost: Double? {
-        guard isUnlimited, let credits = creditsUsed else { return nil }
-        return credits / 100.0
-    }
-
-    var statusColor: Color {
-        if isUnlimited, let cost = dollarCost {
-            switch cost {
-            case ..<200: return .green
-            case ..<1000: return .orange
-            case ..<2000: return .red
-            default: return .primary  // black/white depending on theme
+    func parse(_ data: Data, status: Int) throws -> UsageData {
+        if status != 200 {
+            if status == 429 { throw ProviderError.rateLimited }
+            if self == .claude, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let error = json["error"] as? [String: Any], let message = error["message"] as? String,
+               message.localizedCaseInsensitiveContains("scope") {
+                throw ProviderError.missingScope
             }
+            if status == 401 || status == 403 { throw ProviderError.signIn(self) }
+            throw ProviderError.http(status)
         }
-        switch utilization {
-        case ..<70: return .green
-        case 70..<90: return .yellow
-        default: return .red
-        }
-    }
 
-    var statusEmoji: String {
-        if isUnlimited, let cost = dollarCost {
-            switch cost {
-            case ..<200: return "🟢"
-            case ..<1000: return "🟡"
-            case ..<2000: return "🔴"
-            default: return "⚫"
-            }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let limits: [UsageLimit]
+        switch self {
+        case .claude: limits = try decoder.decode(ClaudeUsage.self, from: data).limits()
+        case .codex: limits = try decoder.decode(CodexUsage.self, from: data).limits
         }
-        switch utilization {
-        case ..<70: return "🟢"
-        case 70..<90: return "🟡"
-        default: return "🔴"
-        }
-    }
-
-    /// Display string for the status bar and usage row
-    var displayValue: String {
-        if isUnlimited, let cost = dollarCost {
-            return formatDollars(cost)
-        }
-        return "\(Int(utilization))%"
-    }
-
-    private func formatDollars(_ value: Double) -> String {
-        if value >= 1000 {
-            return String(format: "$%.1fk", value / 1000)
-        }
-        return String(format: "$%.0f", value)
+        guard !limits.isEmpty else { throw ProviderError.noLimits }
+        return UsageData(limits: limits)
     }
 }
-
-// MARK: - Provider State
-
-struct ProviderState {
-    let provider: any UsageProvider
-    var usage: ProviderUsageResponse?
-    var lastUpdated: Date?
-    var error: String?
-    var isLoading: Bool = false
-
-    var maxUtilization: Double {
-        usage?.maxUtilization ?? 0
-    }
-
-    var statusEmoji: String {
-        switch maxUtilization {
-        case ..<70: return "🟢"
-        case 70..<90: return "🟡"
-        default: return "🔴"
-        }
-    }
-
-    var statusColor: Color {
-        switch maxUtilization {
-        case ..<70: return .green
-        case 70..<90: return .yellow
-        default: return .red
-        }
-    }
-}
-
-// MARK: - Provider Errors
 
 enum ProviderError: LocalizedError {
-    case notLoggedIn(provider: String)
-    case scopeError(provider: String)
-    case networkError(String)
-    case invalidResponse
-    case apiError(statusCode: Int)
-    case decodingError(String)
+    case signIn(Provider)
+    case missingScope
+    case http(Int)
     case rateLimited
+    case noLimits
 
     var errorDescription: String? {
         switch self {
-        case .notLoggedIn(let provider):
-            return "Not logged in to \(provider)."
-        case .scopeError(let provider):
-            return "\(provider) token missing required scope."
-        case .networkError(let message):
-            return "Network error: \(message)"
-        case .invalidResponse:
-            return "Invalid response from API"
-        case .apiError(let code):
-            if code == 401 {
-                return "Authentication expired."
-            }
-            return "API error (code: \(code))"
-        case .decodingError(let message):
-            return "Failed to parse response: \(message)"
-        case .rateLimited:
-            return "Rate limited. Will retry shortly."
+        case .signIn(let provider): return "Run ‘\(provider.rawValue)’ in Terminal to sign in again."
+        case .missingScope: return "Claude needs permission to read usage. Sign out of Claude Code and sign back in."
+        case .http(let code): return "Couldn’t load usage (HTTP \(code))."
+        case .rateLimited: return "Rate limited. Will retry automatically."
+        case .noLimits: return "No usage limits reported for this account."
         }
     }
+}
 
-    var isRetryable: Bool {
-        switch self {
-        case .rateLimited: return true
-        default: return false
+struct UsageClient {
+    private static let sharedSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 30
+        return URLSession(configuration: config)
+    }()
+
+    var session: URLSession = sharedSession
+    var accessToken: @Sendable (Provider) -> String? = { KeychainService.accessToken(for: $0) }
+
+    func fetch(_ provider: Provider, token: String) async throws -> UsageData {
+        let request = provider.request(token: token)
+        var attempt = 0
+        while true {
+            try Task.checkCancellation()
+            do {
+                let (data, response) = try await session.data(for: request)
+                guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+                return try provider.parse(data, status: http.statusCode)
+            } catch ProviderError.rateLimited where attempt < 2 {
+                try await Task.sleep(for: .seconds(attempt == 0 ? 10 : 20))
+            } catch let error as URLError where attempt < 2 && error.isRetryable {
+                try await Task.sleep(for: .seconds(3))
+            } catch is DecodingError {
+                throw URLError(.cannotParseResponse)
+            }
+            attempt += 1
         }
+    }
+}
+
+private extension URLError {
+    var isRetryable: Bool {
+        [.notConnectedToInternet, .networkConnectionLost, .dnsLookupFailed, .cannotFindHost,
+         .cannotConnectToHost, .timedOut, .secureConnectionFailed].contains(code)
     }
 }
