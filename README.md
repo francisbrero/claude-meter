@@ -3,7 +3,7 @@
 # AI Meter for macOS
 
 Track **Claude Code** and **OpenAI Codex** usage limits in your Mac’s menu bar.<br>
-See when your five-hour and weekly limits reset. Choose when to get usage alerts.
+See recent usage increases, check when your limits reset, and choose when to get alerts.
 
 **[Download](https://github.com/francisbrero/claude-meter/releases/latest/download/AIMeter.zip)** · [Setup](#get-started) · [Screenshots](#read-your-usage)
 
@@ -11,7 +11,7 @@ macOS 13 Ventura or later · Runs natively on Apple silicon and Intel Macs
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
-  <img alt="AI Meter in Auto mode. The menu bar shows Claude at 92% and Codex at 78%. The panel identifies their five-hour and weekly limits and reset times." src="screenshot.png" width="380" />
+  <img alt="AI Meter in Auto mode. Claude’s five-hour usage rose 18 percentage points to 92% in 30 minutes. Codex weekly usage rose 3 points to 78% in 12 minutes." src="screenshot.png" width="380" />
 </picture>
 
 *Auto mode with sample data*
@@ -43,6 +43,10 @@ Choose a display mode at the bottom of the panel. The examples below use the sam
 | [<img src="docs/screenshots/bar-5-hours.png" alt="Five hours. Claude 92%, Codex 12%." width="144">](docs/screenshots/5-hours.png) | [<img src="docs/screenshots/bar-weekly.png" alt="Weekly. Claude 34%, Codex 78%." width="144">](docs/screenshots/weekly.png) | [<img src="docs/screenshots/bar-auto.png" alt="Auto. Claude 92%, Codex 78%." width="144">](screenshot.png) |
 
 **Auto** shows the highest percentage for each provider. Here, Claude has used 34% of its weekly allowance but 92% of its five-hour allowance. Codex is closer to its weekly limit at 78%. Hover over AI Meter to see which limits it picked.
+
+**Recent increases** show how much each capped limit changed over the last 30 minutes. In the screenshot, Claude went from 74% to 92%, a gain of **18 percentage points**. Codex has only 12 minutes of readings, so the panel shows that shorter interval.
+
+AI Meter compares successful readings within the same allowance window. The change appears once usage rises. It disappears after a reset, during a refresh error, or when there’s no comparable reading.
 
 Open the panel to see all reported limits, including Codex code review. Hover over a countdown for the exact reset time. AI Meter refreshes every **two minutes** by default. Click **↻** or press **⌘R** with the panel open to refresh immediately.
 
@@ -79,7 +83,7 @@ Click the **gear** in the upper-right corner of the panel. Changes take effect i
 
 AI Meter [reads CLI credentials](ClaudeMeter/ClaudeMeter/Services/KeychainService.swift) from macOS Keychain or, for file-based Codex logins, `~/.codex/auth.json`. It [sends each token only to its provider](ClaudeMeter/ClaudeMeter/Services/UsageProvider.swift) to request usage. It collects no analytics and doesn’t read prompts or project files.
 
-The [usage cache](ClaudeMeter/ClaudeMeter/Services/UsageManager.swift) in `~/Library/Application Support/AIMeter/Cache/` excludes credentials. On launch, AI Meter can restore readings less than an hour old.
+The [usage cache](ClaudeMeter/ClaudeMeter/Services/UsageManager.swift) in `~/Library/Application Support/AIMeter/Cache/` stores only the latest reading per provider and excludes credentials. On launch, AI Meter can restore readings less than an hour old. A reading up to 30 minutes old can start a new comparison. The [rolling history](ClaudeMeter/ClaudeMeter/Models/ProviderState.swift) stays in memory and clears when you quit.
 
 ## Troubleshooting
 
